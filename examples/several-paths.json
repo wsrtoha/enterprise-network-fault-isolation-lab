@@ -1,0 +1,5 @@
+{"version": 1, "paths": [
+  {"id": "P07", "checks": {"LINK": "UNKNOWN", "VLAN": "FAIL", "ROUTE": "PASS", "DNS": "PASS", "FIREWALL": "PASS", "LOSS": "PASS", "MTU": "PASS", "SERVICE": "FAIL"}},
+  {"id": "P02", "checks": {"LINK": "PASS", "VLAN": "PASS", "ROUTE": "PASS", "DNS": "PASS", "FIREWALL": "FAIL", "LOSS": "FAIL", "MTU": "PASS", "SERVICE": "PASS"}},
+  {"id": "P01", "checks": {"LINK": "PASS", "VLAN": "PASS", "ROUTE": "PASS", "DNS": "PASS", "FIREWALL": "PASS", "LOSS": "PASS", "MTU": "PASS", "SERVICE": "PASS"}}
+]}

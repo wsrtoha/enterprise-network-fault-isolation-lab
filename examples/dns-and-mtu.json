@@ -1,0 +1,3 @@
+{"version": 1, "paths": [
+  {"id": "P01", "checks": {"LINK": "PASS", "VLAN": "PASS", "ROUTE": "PASS", "DNS": "FAIL", "FIREWALL": "PASS", "LOSS": "PASS", "MTU": "FAIL", "SERVICE": "FAIL"}}
+]}

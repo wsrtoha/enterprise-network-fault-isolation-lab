@@ -1,0 +1,6 @@
+flowchart LR
+    LINK --> VLAN --> ROUTE
+    ROUTE --> DNS --> SERVICE
+    ROUTE --> FIREWALL
+    FIREWALL --> LOSS --> SERVICE
+    FIREWALL --> MTU --> SERVICE

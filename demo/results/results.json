@@ -1,0 +1,484 @@
+[
+  {
+    "check": "PASS",
+    "exit": 0,
+    "id": "clear",
+    "input": {
+      "paths": [
+        {
+          "checks": {
+            "DNS": "PASS",
+            "FIREWALL": "PASS",
+            "LINK": "PASS",
+            "LOSS": "PASS",
+            "MTU": "PASS",
+            "ROUTE": "PASS",
+            "SERVICE": "PASS",
+            "VLAN": "PASS"
+          },
+          "id": "P01"
+        }
+      ],
+      "version": 1
+    },
+    "output": {
+      "paths": [
+        {
+          "candidates": [],
+          "decision": "CLEAR",
+          "gaps": [],
+          "id": "P01",
+          "symptoms": [],
+          "unresolved": []
+        }
+      ]
+    },
+    "title": "Every check passes",
+    "why": "No failure and no gap, so nothing needs a review."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "vlan-cascade",
+    "input": {
+      "paths": [
+        {
+          "checks": {
+            "DNS": "FAIL",
+            "FIREWALL": "FAIL",
+            "LINK": "PASS",
+            "LOSS": "FAIL",
+            "MTU": "FAIL",
+            "ROUTE": "FAIL",
+            "SERVICE": "FAIL",
+            "VLAN": "FAIL"
+          },
+          "id": "P01"
+        }
+      ],
+      "version": 1
+    },
+    "output": {
+      "paths": [
+        {
+          "candidates": [
+            "VLAN"
+          ],
+          "decision": "ISOLATE",
+          "gaps": [],
+          "id": "P01",
+          "symptoms": [
+            "ROUTE",
+            "DNS",
+            "FIREWALL",
+            "LOSS",
+            "MTU",
+            "SERVICE"
+          ],
+          "unresolved": []
+        }
+      ]
+    },
+    "title": "A VLAN failure and everything below it",
+    "why": "VLAN is the only failure with no failed check above it. The other six follow from it in this design."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "routing",
+    "input": {
+      "paths": [
+        {
+          "checks": {
+            "DNS": "PASS",
+            "FIREWALL": "PASS",
+            "LINK": "PASS",
+            "LOSS": "PASS",
+            "MTU": "FAIL",
+            "ROUTE": "FAIL",
+            "SERVICE": "PASS",
+            "VLAN": "PASS"
+          },
+          "id": "P01"
+        }
+      ],
+      "version": 1
+    },
+    "output": {
+      "paths": [
+        {
+          "candidates": [
+            "ROUTE"
+          ],
+          "decision": "ISOLATE",
+          "gaps": [],
+          "id": "P01",
+          "symptoms": [
+            "MTU"
+          ],
+          "unresolved": []
+        }
+      ]
+    },
+    "title": "A routing failure behind passing checks",
+    "why": "FIREWALL passes between ROUTE and MTU. That pass does not clear the earlier failure, so MTU stays a symptom."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "firewall",
+    "input": {
+      "paths": [
+        {
+          "checks": {
+            "DNS": "PASS",
+            "FIREWALL": "FAIL",
+            "LINK": "PASS",
+            "LOSS": "FAIL",
+            "MTU": "FAIL",
+            "ROUTE": "PASS",
+            "SERVICE": "FAIL",
+            "VLAN": "PASS"
+          },
+          "id": "P01"
+        }
+      ],
+      "version": 1
+    },
+    "output": {
+      "paths": [
+        {
+          "candidates": [
+            "FIREWALL"
+          ],
+          "decision": "ISOLATE",
+          "gaps": [],
+          "id": "P01",
+          "symptoms": [
+            "LOSS",
+            "MTU",
+            "SERVICE"
+          ],
+          "unresolved": []
+        }
+      ]
+    },
+    "title": "A firewall failure with a separate DNS pass",
+    "why": "LOSS, MTU and SERVICE depend on FIREWALL. DNS does not, and it passes."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "dns-and-mtu",
+    "input": {
+      "paths": [
+        {
+          "checks": {
+            "DNS": "FAIL",
+            "FIREWALL": "PASS",
+            "LINK": "PASS",
+            "LOSS": "PASS",
+            "MTU": "FAIL",
+            "ROUTE": "PASS",
+            "SERVICE": "FAIL",
+            "VLAN": "PASS"
+          },
+          "id": "P01"
+        }
+      ],
+      "version": 1
+    },
+    "output": {
+      "paths": [
+        {
+          "candidates": [
+            "DNS",
+            "MTU"
+          ],
+          "decision": "ISOLATE",
+          "gaps": [],
+          "id": "P01",
+          "symptoms": [
+            "SERVICE"
+          ],
+          "unresolved": []
+        }
+      ]
+    },
+    "title": "Two candidates on separate branches",
+    "why": "DNS and MTU sit on separate branches, so neither explains the other. Fixing one may leave SERVICE failing."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "loss",
+    "input": {
+      "paths": [
+        {
+          "checks": {
+            "DNS": "PASS",
+            "FIREWALL": "PASS",
+            "LINK": "PASS",
+            "LOSS": "FAIL",
+            "MTU": "PASS",
+            "ROUTE": "PASS",
+            "SERVICE": "PASS",
+            "VLAN": "PASS"
+          },
+          "id": "P01"
+        }
+      ],
+      "version": 1
+    },
+    "output": {
+      "paths": [
+        {
+          "candidates": [
+            "LOSS"
+          ],
+          "decision": "ISOLATE",
+          "gaps": [],
+          "id": "P01",
+          "symptoms": [],
+          "unresolved": []
+        }
+      ]
+    },
+    "title": "A loss failure on its own",
+    "why": "Nothing above LOSS fails and nothing below it reports a problem."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "stale",
+    "input": {
+      "paths": [
+        {
+          "checks": {
+            "DNS": "STALE",
+            "FIREWALL": "PASS",
+            "LINK": "PASS",
+            "LOSS": "PASS",
+            "MTU": "PASS",
+            "ROUTE": "PASS",
+            "SERVICE": "FAIL",
+            "VLAN": "PASS"
+          },
+          "id": "P01"
+        }
+      ],
+      "version": 1
+    },
+    "output": {
+      "paths": [
+        {
+          "candidates": [],
+          "decision": "REVIEW",
+          "gaps": [
+            {
+              "check": "DNS",
+              "state": "STALE"
+            }
+          ],
+          "id": "P01",
+          "symptoms": [],
+          "unresolved": [
+            "SERVICE"
+          ]
+        }
+      ]
+    },
+    "title": "A stale result above a failure",
+    "why": "The DNS result is too old to use. SERVICE may have failed because of DNS or by itself."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "conflict",
+    "input": {
+      "paths": [
+        {
+          "checks": {
+            "DNS": "CONFLICT",
+            "FIREWALL": "PASS",
+            "LINK": "PASS",
+            "LOSS": "PASS",
+            "MTU": "FAIL",
+            "ROUTE": "PASS",
+            "SERVICE": "FAIL",
+            "VLAN": "PASS"
+          },
+          "id": "P01"
+        }
+      ],
+      "version": 1
+    },
+    "output": {
+      "paths": [
+        {
+          "candidates": [
+            "MTU"
+          ],
+          "decision": "ISOLATE",
+          "gaps": [
+            {
+              "check": "DNS",
+              "state": "CONFLICT"
+            }
+          ],
+          "id": "P01",
+          "symptoms": [
+            "SERVICE"
+          ],
+          "unresolved": []
+        }
+      ]
+    },
+    "title": "A conflict beside a candidate",
+    "why": "DNS has contradictory results, and MTU fails with nothing wrong above it. MTU is a candidate, and the DNS gap still needs a new test."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "several-paths",
+    "input": {
+      "paths": [
+        {
+          "checks": {
+            "DNS": "PASS",
+            "FIREWALL": "PASS",
+            "LINK": "UNKNOWN",
+            "LOSS": "PASS",
+            "MTU": "PASS",
+            "ROUTE": "PASS",
+            "SERVICE": "FAIL",
+            "VLAN": "FAIL"
+          },
+          "id": "P07"
+        },
+        {
+          "checks": {
+            "DNS": "PASS",
+            "FIREWALL": "FAIL",
+            "LINK": "PASS",
+            "LOSS": "FAIL",
+            "MTU": "PASS",
+            "ROUTE": "PASS",
+            "SERVICE": "PASS",
+            "VLAN": "PASS"
+          },
+          "id": "P02"
+        },
+        {
+          "checks": {
+            "DNS": "PASS",
+            "FIREWALL": "PASS",
+            "LINK": "PASS",
+            "LOSS": "PASS",
+            "MTU": "PASS",
+            "ROUTE": "PASS",
+            "SERVICE": "PASS",
+            "VLAN": "PASS"
+          },
+          "id": "P01"
+        }
+      ],
+      "version": 1
+    },
+    "output": {
+      "paths": [
+        {
+          "candidates": [],
+          "decision": "CLEAR",
+          "gaps": [],
+          "id": "P01",
+          "symptoms": [],
+          "unresolved": []
+        },
+        {
+          "candidates": [
+            "FIREWALL"
+          ],
+          "decision": "ISOLATE",
+          "gaps": [],
+          "id": "P02",
+          "symptoms": [
+            "LOSS"
+          ],
+          "unresolved": []
+        },
+        {
+          "candidates": [],
+          "decision": "REVIEW",
+          "gaps": [
+            {
+              "check": "LINK",
+              "state": "UNKNOWN"
+            }
+          ],
+          "id": "P07",
+          "symptoms": [
+            "SERVICE"
+          ],
+          "unresolved": [
+            "VLAN"
+          ]
+        }
+      ]
+    },
+    "title": "Three paths, each judged alone",
+    "why": "P02 fails at FIREWALL. That says nothing about P07, where the LINK result is missing."
+  },
+  {
+    "check": "PASS",
+    "exit": 2,
+    "id": "bad-state",
+    "input": {
+      "paths": [
+        {
+          "checks": {
+            "DNS": "PASS",
+            "FIREWALL": "PASS",
+            "LINK": "PASS",
+            "LOSS": "PASS",
+            "MTU": "PASS",
+            "ROUTE": "PASS",
+            "SERVICE": "PASS",
+            "VLAN": "PASS"
+          },
+          "id": "P01"
+        },
+        {
+          "checks": {
+            "DNS": "MAYBE",
+            "FIREWALL": "PASS",
+            "LINK": "PASS",
+            "LOSS": "PASS",
+            "MTU": "PASS",
+            "ROUTE": "PASS",
+            "SERVICE": "PASS",
+            "VLAN": "PASS"
+          },
+          "id": "P02"
+        }
+      ],
+      "version": 1
+    },
+    "output": {
+      "error": "INVALID"
+    },
+    "title": "One unknown word rejects the document",
+    "why": "MAYBE is not one of the five states, so no path gets a result."
+  },
+  {
+    "check": "PASS",
+    "exit": 2,
+    "id": "malformed",
+    "input": "{\"version\": 1, \"paths\": [",
+    "output": {
+      "error": "INVALID"
+    },
+    "title": "Text that is not complete JSON",
+    "why": "The document stops in the middle."
+  }
+]
